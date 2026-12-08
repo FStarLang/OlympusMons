@@ -8,11 +8,11 @@
 # built against the everparse and hacl-pulse below, rather than its own pins.
 #
 # Format: <project>:<commit>      ('#' starts a comment)
-FStar:0d8280a1334fbb451565ec9936b718e430631d51  # nightly-2026-12-07
-everparse:72017427ae6cdc427bc945d8661eda624a49fac6
-pal:7a7223f2085f41017d8e7d24a3a24e49b1b714e6
+FStar:de0d93fbaa00904e19008679e0a938632a668484  # nightly-2026-12-08
+everparse:6d2762bc240d88e7a3cdbadbd9c6f338b2e1209d
+pal:e6d05521882e060b44f53e75be26135c1ac461a7
 kuiper:988f33da6f85a71ec2acdac332a32333abcd19f8
 pulse-verified-gc:408604d8e0fd4db02c7cdcccbe36d5abb7c93a38
 AlgoStar:95f66671dd2c0d07c6d5fca4b4fda81319b73102
-hacl-pulse:adf55ed30d4483e434756e9f16726fc78a1f886c
+hacl-pulse:119feba007dcbb9fb6d5d08441d13e5eccb95e63
 atlas:b00d3812e8cb321d6f5e7196bfa94edee1c5e511
