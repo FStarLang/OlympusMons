@@ -22,6 +22,7 @@ recorded F* commit.** The projects' own pins of F*, KaRaMeL or Pulse
 | FStar | [FStarLang/FStar](https://github.com/FStarLang/FStar) | stage 3 and a binary package; its CI target `make ci` |
 | everparse | [project-everest/everparse](https://github.com/project-everest/everparse) | the targets of its Linux CI (`ci.yml`, `cbor.yml`) |
 | pal | [FStarLang/pal](https://github.com/FStarLang/pal) | `make` and `make test`, as in its CI |
+| pal-csharp | [FStarLang/pal-csharp](https://github.com/FStarLang/pal-csharp) | `make test` (the translator, its Pulse library, and its tests, examples and samples), as in its CI |
 | kuiper | [FStarLang/kuiper](https://github.com/FStarLang/kuiper) | `make verify` only: its extraction needs its own patched F* and KaRaMeL |
 | pulse-verified-gc | [FStarLang/pulse-verified-gc](https://github.com/FStarLang/pulse-verified-gc) | the steps of its CI (`verify.yml`) |
 | AlgoStar | [FStarLang/AlgoStar](https://github.com/FStarLang/AlgoStar) | `make -C autoclrs`, as in its CI |
@@ -38,19 +39,19 @@ dependencies, and only if they built at their recorded commits. The
 dependencies are in `deps_of` in [`scripts/lib.sh`](scripts/lib.sh), and
 again in the `Makefile` and `nightly.yml`.
 
-When a project is not on its default branch's commit, it is on its
-`olympus` branch, which has the changes needed to build with the recorded
-F*: a few commits on top of the project's default branch, which the
+When a project is not on its default branch's commit, it is on its `olympus`
+branch, which has the changes needed to build with the recorded F*: a few
+commits on top of the project's default branch, which the
 [nightly](#the-nightly) rebases whenever the default branch moves (it never
-merges). pal and hacl-pulse are different: they pin an F* nightly
-themselves, and their changes go upstream, as a pull request from their
-`olympus` branch, which also bumps that pin to the nightly that OlympusMons
-builds with. Each commit on an `olympus` branch says whether it is a minimal
-change (`Olympus-Change: minimal`) or works around a significant regression
-in F* (`Olympus-Change: fstar-regression-workaround`). A pull request whose
-commits are all minimal goes on the project's merge queue by itself; any
-other waits for a review. These changes never admit proofs or weaken
-specifications.
+merges). pal, pal-csharp and hacl-pulse are different: they pin an F*
+nightly themselves, and their changes go upstream, as a pull request from
+their `olympus` branch, which also bumps that pin to the nightly that
+OlympusMons builds with. Each commit on an `olympus` branch says whether it
+is a minimal change (`Olympus-Change: minimal`) or works around a
+significant regression in F* (`Olympus-Change:
+fstar-regression-workaround`). A pull request whose commits are all minimal
+goes on the project's merge queue by itself; any other waits for a review.
+These changes never admit proofs or weaken specifications.
 
 There is one Z3: the official release of the version that the recorded F*
 uses by default (its `--z3version`, e.g. 5.3.0), downloaded by F*'s own
@@ -217,17 +218,16 @@ demand: `gh workflow run Nightly`) it:
 
 1. **Advances** F* to the latest F* nightly (the newest release of
    [FStarLang/FStar-nightly](https://github.com/FStarLang/FStar-nightly),
-   whose tags are F* commits; only ever forward), and every other project
-   to the tip of its default branch, with the commits of its `olympus`
-   branch, if it has one, **rebased** on top of it (locally; nothing is
-   pushed yet). Merge commits are flattened, and commits that upstream has
-   taken drop out, so the `olympus` branch stays a few commits on top of
-   upstream. For pal and hacl-pulse, the branch is only carried forward
-   while its pull request is open, and a commit on top bumps their F*
-   nightly pin (replacing the previous night's). A project whose `olympus`
-   branch does not rebase cleanly is not built: Copilot does the rebase
-   (below). Nothing is written to `hashes.txt` yet. If nothing is newer, it
-   stops.
+   whose tags are F* commits; only ever forward), and every other project to
+   the tip of its default branch, with the commits of its `olympus` branch,
+   if it has one, **rebased** on top of it (locally; nothing is pushed yet).
+   Merge commits are flattened, and commits that upstream has taken drop
+   out, so the `olympus` branch stays a few commits on top of upstream. For
+   pal, pal-csharp and hacl-pulse, the branch is only carried forward while
+   its pull request is open, and a commit on top bumps their F* nightly pin
+   (replacing the previous night's). A project whose `olympus` branch does
+   not rebase cleanly is not built: Copilot does the rebase (below). Nothing
+   is written to `hashes.txt` yet. If nothing is newer, it stops.
 2. **Builds** F*, and then each target in a job of its own
    ([`nightly-project.yml`](.github/workflows/nightly-project.yml)), from
    scratch, in parallel, with a log per target. A target that depends on
@@ -262,12 +262,12 @@ demand: `gh workflow run Nightly`) it:
    that depend on it start only then.
 5. **Pushes**, still in the same job, as soon as the project builds, and
    whether or not the others do: it moves the project's `olympus` branch to
-   what was built (the rebased branch, with its repair if it needed one;
-   the branch is created only when there is something on it). For pal and
-   hacl-pulse it opens (or updates) the pull request from it, and puts it
-   on the merge queue if every commit in it is minimal and Copilot did not
-   have to resolve rebase conflicts. Nothing reaches a repository unless it
-   has been built from scratch.
+   what was built (the rebased branch, with its repair if it needed one; the
+   branch is created only when there is something on it). For pal,
+   pal-csharp and hacl-pulse it opens (or updates) the pull request from it,
+   and puts it on the merge queue if every commit in it is minimal and
+   Copilot did not have to resolve rebase conflicts. Nothing reaches a
+   repository unless it has been built from scratch.
 6. **Publishes.** Only if every job passed (and pushed), it commits the new
    `hashes.txt` to `main`, with F*'s nightly noted on its line. That push is
    made with a token, so it starts a Build of it, as a final confirmation.
@@ -283,11 +283,11 @@ change what it may do:
 * The app has the repository permissions "Contents: read and write" and
   "Pull requests: read and write" (and "Workflows: read and write", should a
   repair ever need to change a project's workflows).
-* It is installed on FStarLang (this repository, pal, kuiper,
+* It is installed on FStarLang (this repository, pal, pal-csharp, kuiper,
   pulse-verified-gc, AlgoStar, hacl-pulse and atlas) and on project-everest
-  (everparse). pal and hacl-pulse also need "Allow auto-merge" on, in their
-  settings, so that a pull request can be queued before its checks have
-  passed.
+  (everparse). pal, pal-csharp and hacl-pulse also need "Allow auto-merge"
+  on, in their settings, so that a pull request can be queued before its
+  checks have passed.
 * Its (numeric) app ID is `OLYMPUS_APP_ID` in
   [`nightly.yml`](.github/workflows/nightly.yml) and
   [`nightly-project.yml`](.github/workflows/nightly-project.yml), and a
@@ -316,8 +316,8 @@ themselves.
 `workflow_dispatch` takes: `fix` (off to only report), `publish` (off for a
 dry run, which changes nothing), `force` (build even if nothing is newer),
 `fstar_rev` (an F* nightly such as `nightly-2026-10-28`, or a branch or a
-commit, instead of the latest nightly; pal and hacl-pulse are only bumped
-to a nightly) and `model`.
+commit, instead of the latest nightly; pal, pal-csharp and hacl-pulse are
+only bumped to a nightly) and `model`.
 
 ### What the credentials can do
 
@@ -352,9 +352,10 @@ not (`base_env` unsets it).
 * A target's job is long: its build, up to 12 hours of Copilot, and a
   build from scratch (`matrix.sh --minutes`).
 * FStar has no `olympus` branch; everparse and atlas have none until the
-  first time one of them needs a fix, and pal and hacl-pulse have one
-  whenever they have a pull request from the nightly (once it is merged or
-  closed, the next nightly starts from their default branch again).
+  first time one of them needs a fix, and pal, pal-csharp and hacl-pulse
+  have one whenever they have a pull request from the nightly (once it is
+  merged or closed, the next nightly starts from their default branch
+  again).
 * Fixes for a change in F* that is still to come can be prepared on a
   branch of the project named `olympus<something>` (such as
   `olympus_phase2_core`): when the change lands and the project needs a

@@ -15,7 +15,7 @@
 #
 # Under a parallel make, all builds share its job slots.
 
-PROJECTS := everparse pal kuiper pulse-verified-gc AlgoStar hacl-pulse atlas
+PROJECTS := everparse pal pal-csharp kuiper pulse-verified-gc AlgoStar hacl-pulse atlas
 
 .PHONY: all FStar FStar-ci $(PROJECTS) status
 all: FStar FStar-ci $(PROJECTS)

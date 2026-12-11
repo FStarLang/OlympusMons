@@ -47,7 +47,7 @@ FSTAR_SRC=$OLYMPUS_WORK/fstar-src
 Z3_BIN=$OLYMPUS_WORK/z3
 
 # In an order in which each project comes after its dependencies (deps_of).
-PROJECTS=(FStar everparse pal kuiper pulse-verified-gc AlgoStar hacl-pulse atlas)
+PROJECTS=(FStar everparse pal pal-csharp kuiper pulse-verified-gc AlgoStar hacl-pulse atlas)
 # Every build target, in the order the status table lists them. FStar-ci is
 # F*'s own CI, run in the tree that the FStar target built.
 # shellcheck disable=SC2034  # used by the scripts that source this file
@@ -58,6 +58,7 @@ repo_of () {
     FStar)             echo FStarLang/FStar ;;
     everparse)         echo project-everest/everparse ;;
     pal)               echo FStarLang/pal ;;
+    pal-csharp)        echo FStarLang/pal-csharp ;;
     kuiper)            echo FStarLang/kuiper ;;
     pulse-verified-gc) echo FStarLang/pulse-verified-gc ;;
     AlgoStar)          echo FStarLang/AlgoStar ;;
@@ -168,7 +169,7 @@ rebase_info () {
 # nightly bumps (see bump_nightly_pin).
 pr_project () {
   case "$1" in
-    pal|hacl-pulse) return 0 ;;
+    pal|pal-csharp|hacl-pulse) return 0 ;;
     *) return 1 ;;
   esac
 }
@@ -190,6 +191,8 @@ bump_nightly_pin () {
     pal)
       sed -E -i "s/--version [0-9]{4}-[0-9]{2}-[0-9]{2}/--version $date/" "$dir/opt/install-fstar.sh"
       sed -E -i "s/nightly [0-9]{4}-[0-9]{2}-[0-9]{2}/nightly $date/" "$dir/README.md" ;;
+    pal-csharp)
+      echo "$date" > "$dir/tools/fstar-version.txt" ;;
   esac
 }
 
@@ -241,6 +244,8 @@ timeout_of () {
     FStar-ci)          echo 120m ;;
     everparse)         echo 180m ;;
     pal)               echo 90m ;;
+    # Its samples alone take over an hour sequentially (in its CI).
+    pal-csharp)        echo 120m ;;
     kuiper)            echo 150m ;;
     pulse-verified-gc) echo 120m ;;
     AlgoStar)          echo 90m ;;

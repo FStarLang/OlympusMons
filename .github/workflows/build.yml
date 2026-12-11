@@ -24,7 +24,7 @@ on:
       targets:
         description: >-
           Which targets to build after F* (space-separated; empty means all):
-          FStar-ci everparse pal kuiper pulse-verified-gc AlgoStar hacl-pulse
+          FStar-ci everparse pal pal-csharp kuiper pulse-verified-gc AlgoStar hacl-pulse
           atlas (with what it depends on)
         type: string
         required: false
