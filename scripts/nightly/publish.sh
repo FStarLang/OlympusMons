@@ -81,9 +81,7 @@ table=$(
 rm -f /tmp/olympus-old-hashes.$$
 
 git diff -- hashes.txt
-git -c user.name='OlympusMons nightly' \
-    -c user.email='olympusmons-nightly@users.noreply.github.com' \
-    commit -q -m "Nightly upgrade
+git "${NIGHTLY_GIT_ID[@]}" commit -q -m "Nightly upgrade
 
 All projects were built from scratch with these commits:
 

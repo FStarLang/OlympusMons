@@ -142,10 +142,14 @@ git_push_to () {
 
 src_dir () { echo "$OLYMPUS_WORK/src/$1"; }
 
-# Who the nightly's commits (its rebases and its fixes) are by.
+# Who the nightly's commits (its rebases, its fixes and its upgrades of
+# hashes.txt) are by: the bot user of the GitHub App that pushes them (see
+# "The nightly" in README.md), whose no-reply address, <its user ID>+<its
+# login>@users.noreply.github.com, GitHub attributes to it.
+NIGHTLY_GIT_NAME='betsy-the-buggalo[bot]'
+NIGHTLY_GIT_EMAIL='358483113+betsy-the-buggalo[bot]@users.noreply.github.com'
 # shellcheck disable=SC2034  # used by the scripts that source this file
-NIGHTLY_GIT_ID=(-c user.name='OlympusMons nightly'
-                -c user.email='olympusmons-nightly@users.noreply.github.com')
+NIGHTLY_GIT_ID=(-c user.name="$NIGHTLY_GIT_NAME" -c user.email="$NIGHTLY_GIT_EMAIL")
 
 # What the nightly found when it rebased project $1's `olympus` branch onto
 # the tip of its default branch (see nightly/advance.sh): the value of key $2,

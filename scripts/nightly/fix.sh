@@ -326,8 +326,8 @@ rc=0
 # that git or gh could use. When it rebases, git needs a committer.
 git_id=()
 [ "$rebasing" = 1 ] && git_id=(
-  GIT_COMMITTER_NAME='OlympusMons nightly'
-  GIT_COMMITTER_EMAIL='olympusmons-nightly@users.noreply.github.com'
+  GIT_COMMITTER_NAME="$NIGHTLY_GIT_NAME"
+  GIT_COMMITTER_EMAIL="$NIGHTLY_GIT_EMAIL"
   GIT_EDITOR=true)
 ( cd "$src" && timeout -k 60s "$limit" env \
     COPILOT_GITHUB_TOKEN="$copilot_token" "${git_id[@]}" \
