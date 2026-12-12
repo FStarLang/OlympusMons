@@ -186,7 +186,8 @@ fstar_nightly () {
 }
 
 # Make the tree $2 of project $1 pin the F* nightly $3 (nightly-YYYY-MM-DD),
-# wherever it pins one (pr_project).
+# wherever it pins one (pr_project). This downloads the nightly where the
+# project pins the digest of its release asset.
 bump_nightly_pin () {
   local p=$1 dir=$2 tag=$3 date=${3#nightly-}
   case "$p" in
@@ -197,11 +198,26 @@ bump_nightly_pin () {
       sed -E -i "s/nightly [0-9]{4}-[0-9]{2}-[0-9]{2}/nightly $date/" "$dir/README.md" ;;
     pal-csharp)
       echo "$date" > "$dir/tools/fstar-version.txt"
-      # Its lint (test/trust-boundary.py) pins the hash of the version file.
-      local h manifest=$dir/doc/trusted-sources.sha256
-      h=$(sha256sum < "$dir/tools/fstar-version.txt" | cut -d' ' -f1)
-      [ ! -f "$manifest" ] ||
-        sed -E -i "s|^[0-9a-f]{64}  tools/fstar-version.txt\$|$h  tools/fstar-version.txt|" "$manifest" ;;
+      # Its palcs tool downloads the nightly itself, and checks the tarball
+      # against this digest (src/Pal.Tool/Toolchain.cs).
+      if [ -f "$dir/tools/fstar-linux-x64.sha256" ]; then
+        local digest
+        digest=$(set -o pipefail
+          timeout -k 30s "$OLYMPUS_NET_TIMEOUT" curl -fsSL --retry 3 \
+            "https://github.com/FStarLang/FStar-nightly/releases/download/$tag/fstar-Linux-x86_64.tar.gz" \
+            | sha256sum | cut -d' ' -f1) || {
+          echo "pal-csharp: cannot download the $tag Linux x86_64 tarball for its digest" >&2
+          return 1; }
+        echo "$digest" > "$dir/tools/fstar-linux-x64.sha256"
+      fi
+      # Its lint (test/trust-boundary.py) pins the hashes of both files.
+      local f h manifest=$dir/doc/trusted-sources.sha256
+      [ -f "$manifest" ] || return 0
+      for f in tools/fstar-version.txt tools/fstar-linux-x64.sha256; do
+        [ -f "$dir/$f" ] || continue
+        h=$(sha256sum < "$dir/$f" | cut -d' ' -f1)
+        sed -E -i "s|^[0-9a-f]{64}  $f\$|$h  $f|" "$manifest"
+      done ;;
   esac
 }
 
@@ -217,7 +233,7 @@ bump_commit () {
   local p=$1 dir=$2 tag date
   tag=$(fstar_nightly)
   pr_project "$p" && [ -n "$tag" ] || return 0
-  bump_nightly_pin "$p" "$dir" "$tag"
+  bump_nightly_pin "$p" "$dir" "$tag" || return 1
   git -C "$dir" diff --quiet && return 0
   date=$(git -C "$dir" log -1 --format=%cI HEAD)
   git -C "$dir" add -u
