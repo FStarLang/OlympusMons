@@ -196,7 +196,12 @@ bump_nightly_pin () {
       sed -E -i "s/--version [0-9]{4}-[0-9]{2}-[0-9]{2}/--version $date/" "$dir/opt/install-fstar.sh"
       sed -E -i "s/nightly [0-9]{4}-[0-9]{2}-[0-9]{2}/nightly $date/" "$dir/README.md" ;;
     pal-csharp)
-      echo "$date" > "$dir/tools/fstar-version.txt" ;;
+      echo "$date" > "$dir/tools/fstar-version.txt"
+      # Its lint (test/trust-boundary.py) pins the hash of the version file.
+      local h manifest=$dir/doc/trusted-sources.sha256
+      h=$(sha256sum < "$dir/tools/fstar-version.txt" | cut -d' ' -f1)
+      [ ! -f "$manifest" ] ||
+        sed -E -i "s|^[0-9a-f]{64}  tools/fstar-version.txt\$|$h  tools/fstar-version.txt|" "$manifest" ;;
   esac
 }
 
