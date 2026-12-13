@@ -20,6 +20,8 @@ fi
 
 pkgs=(
   # F* (see its .github/actions/setup-fstar-deps) and opam
+  # (dotnet-sdk-10.0 brings the libraries that .NET needs; the builds use
+  # Microsoft's build of the SDK instead, see install-dotnet.sh)
   build-essential ca-certificates curl dotnet-sdk-10.0 git jq libffi-dev
   libgmp-dev m4 opam pkg-config python-is-python3 python3 rsync time unzip
   wget

@@ -74,7 +74,10 @@ needs the GitHub CLI `gh`. On Ubuntu 26.04,
 best installed with [rustup](https://rustup.rs).
 
 One-time setup, an opam switch (`olympus`) with the OCaml packages that F*
-and the projects need, and the Z3 that F* uses:
+and the projects need, the Z3 that F* uses, and Microsoft's build of the
+.NET SDK (in `_work/dotnet`, first in the PATH of every build; Ubuntu's
+build of the .NET runtime intermittently crashes, see
+[`scripts/install-dotnet.sh`](scripts/install-dotnet.sh)):
 
 ```
 scripts/setup.sh

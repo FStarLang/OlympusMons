@@ -10,6 +10,8 @@
 source "$(dirname "$0")/../lib.sh"
 # The Z3 of this F* commit, for F* and every project built against it.
 "$OLYMPUS_ROOT/scripts/install-z3.sh"
+# The .NET SDK, for F*'s tests and the projects.
+"$OLYMPUS_ROOT/scripts/install-dotnet.sh"
 base_env
 cd "$(src_dir FStar)"
 

@@ -45,6 +45,8 @@ FSTAR_SRC=$OLYMPUS_WORK/fstar-src
 # stubs that shadow any other Z3 in PATH (see install-z3.sh). This is the
 # only Z3 that F* and the projects can use.
 Z3_BIN=$OLYMPUS_WORK/z3
+# Microsoft's build of the .NET SDK (see install-dotnet.sh), first in PATH.
+DOTNET_DIR=$OLYMPUS_WORK/dotnet
 
 # In an order in which each project comes after its dependencies (deps_of).
 PROJECTS=(FStar everparse pal pal-csharp kuiper pulse-verified-gc AlgoStar hacl-pulse atlas)
@@ -327,7 +329,12 @@ base_env () {
     echo "no Z3 in $Z3_BIN; run scripts/install-z3.sh (or build FStar)" >&2
     return 1
   fi
-  export PATH="$Z3_BIN:$PATH"
+  if [ ! -x "$DOTNET_DIR/dotnet" ]; then
+    echo "no .NET SDK in $DOTNET_DIR; run scripts/install-dotnet.sh (or build FStar)" >&2
+    return 1
+  fi
+  export DOTNET_ROOT=$DOTNET_DIR DOTNET_NOLOGO=1 DOTNET_CLI_TELEMETRY_OPTOUT=1
+  export PATH="$Z3_BIN:$DOTNET_DIR:$PATH"
   # Its version (e.g. 5.3.0), for the projects that pin a Z3 version.
   OLYMPUS_Z3_VERSION=$(z3 --version | awk '{ print $3 }')
   export OLYMPUS_Z3_VERSION
