@@ -14,12 +14,7 @@
 source "$(dirname "$0")/lib.sh"
 
 fstar=$(src_dir FStar)
-ver=$(sed -nE 's/^ *\("z3version" *, *String "([0-9.]+)"\);.*/\1/p' \
-        "$fstar/src/basic/FStarC.Options.fst")
-if [ -z "$ver" ]; then
-  echo "install-z3: cannot find F*'s default --z3version in $fstar" >&2
-  exit 1
-fi
+ver=$(z3_version)
 
 # get_fstar_z3.sh skips the versions already in its destination, so it gets
 # a directory of its own, holding only real downloads (official releases,

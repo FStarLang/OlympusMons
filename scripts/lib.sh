@@ -90,6 +90,26 @@ hash_of () {
   echo "$h"
 }
 
+# The Z3 version that the F* source tree uses by default (its --z3version).
+z3_version () {
+  local fstar ver
+  fstar=$(src_dir FStar)
+  ver=$(sed -nE 's/^ *\("z3version" *, *String "([0-9.]+)"\);.*/\1/p' \
+          "$fstar/src/basic/FStarC.Options.fst")
+  if [ -z "$ver" ]; then
+    echo "cannot find F*'s default --z3version in $fstar" >&2
+    return 1
+  fi
+  echo "$ver"
+}
+
+# The F* nightly (nightly-YYYY-MM-DD) whose commit hashes.txt records for F*,
+# from the comment that the nightly writes after it; nothing if there is none.
+recorded_fstar_nightly () {
+  sed -nE 's/^FStar:[0-9a-f]+[[:space:]]*#[[:space:]]*(nightly-[0-9]{4}-[0-9]{2}-[0-9]{2})[[:space:]]*$/\1/p' \
+    "$OLYMPUS_HASHES"
+}
+
 # The token that can push to repository $1 (owner/name): a token belongs to
 # one organization, so there is one per organization (in CI, an installation
 # token of the OlympusMons GitHub App: see "The nightly" in README.md).
