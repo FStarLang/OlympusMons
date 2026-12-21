@@ -216,7 +216,7 @@ overrides this with a fixed number of parallel jobs for every job.
 ## The nightly
 
 [`.github/workflows/nightly.yml`](.github/workflows/nightly.yml) keeps
-OlympusMons current with F*, unattended. Every night (08:00 UTC, or on
+OlympusMons current with F*, unattended. Every night (08:23 UTC, or on
 demand: `gh workflow run Nightly`) it:
 
 1. **Advances** F* to the latest F* nightly (the newest release of

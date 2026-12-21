@@ -22,7 +22,9 @@ name: Nightly
 
 on:
   schedule:
-    - cron: '0 8 * * *'
+    # Off the hour: GitHub delays, and may drop, the scheduled runs at the
+    # start of an hour, when its load is highest.
+    - cron: '23 8 * * *'
   workflow_dispatch:
     inputs:
       fix:
