@@ -1,17 +1,30 @@
 #!/usr/bin/env bash
-# Kuiper: only its `verify` target. Kuiper's extraction to CUDA needs the
-# patched F* and KaRaMeL on its own `_kuiper` branches (its FStar/karamel
-# submodules), so it is out of scope for OlympusMons; verification must
-# work with plain F*.
+# Kuiper: what the `verify` job of its CI (.github/workflows/ci.yml) runs,
+# `make -f verify.mk all`: verify, extract to CUDA (with F*'s Custard
+# backend and Kuiper's extraction plugin), and check for admits. If nvcc
+# works (its ./configure checks), `all` also compiles the extracted CUDA;
+# if a GPU is visible too, its tests (`make test`) run on it, as its CI's
+# test-and-bench job does.
+#
+# Its makefiles use FSTAR_EXE as it is, rather than installing the nightly
+# that fstar-commit pins in inst/.
 
 # shellcheck source=scripts/lib.sh
 source "$(dirname "$0")/../lib.sh"
 olympus_env
 cd "$(src_dir kuiper)"
 
-# Kuiper's marker (gitignored) for "the toolchain is prebuilt": it stops
-# verify.mk from building F* from the (uninitialized) submodules. We then
-# point it at the OlympusMons F* instead of the one it would install in inst/.
-touch .packaged
-pmake verify FSTAR_EXE="$FSTAR_EXE" KRML_EXE="$KRML_EXE" \
-  Z3_VERSION="$OLYMPUS_Z3_VERSION"
+# Its marker for a binary package, which would skip building the extraction
+# plugin. Earlier OlympusMons builds made it.
+rm -f .packaged
+args=(FSTAR_EXE="$FSTAR_EXE" Z3_VERSION="$OLYMPUS_Z3_VERSION")
+pmake -f verify.mk all "${args[@]}"
+if [ "$(sed -n 's/^export KUIPER_HAVE_NVCC=//p' .configure.output)" = 1 ]; then
+  if nvidia-smi -L > /dev/null 2>&1; then
+    pmake -f verify.mk test "${args[@]}"
+  else
+    msg "kuiper: no GPU, so its CUDA was compiled but not tested"
+  fi
+else
+  msg "kuiper: no working nvcc, so its CUDA was extracted but not compiled"
+fi

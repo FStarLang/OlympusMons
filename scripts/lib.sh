@@ -195,7 +195,7 @@ rebase_info () {
 # nightly bumps (see bump_nightly_pin).
 pr_project () {
   case "$1" in
-    pal|pal-csharp|hacl-pulse) return 0 ;;
+    pal|pal-csharp|kuiper|hacl-pulse) return 0 ;;
     *) return 1 ;;
   esac
 }
@@ -240,6 +240,16 @@ bump_nightly_pin () {
         h=$(sha256sum < "$dir/$f" | cut -d' ' -f1)
         sed -E -i "s|^[0-9a-f]{64}  $f\$|$h  $f|" "$manifest"
       done ;;
+    kuiper)
+      # It pins the nightly's F* commit (see its scripts/advance-fstar.sh).
+      local commit
+      commit=$(timeout -k 30s "$OLYMPUS_NET_TIMEOUT" git ls-remote \
+        https://github.com/FStarLang/FStar-nightly "refs/tags/$tag" | cut -f1)
+      if [ -z "$commit" ]; then
+        echo "kuiper: cannot find the commit of F* $tag" >&2
+        return 1
+      fi
+      echo "$commit" > "$dir/fstar-commit" ;;
   esac
 }
 
