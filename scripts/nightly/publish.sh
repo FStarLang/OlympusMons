@@ -55,8 +55,12 @@ for p in "${PROJECTS[@]}"; do
   note=''
   if [ "$(rebase_info "$p" result)" = conflict ]; then
     note="its olympus branch did not rebase onto $(rebase_info "$p" branch); Copilot rebased it, and fixed what broke"
-  elif [ -e "$fixed/$p.hash" ]; then
+  elif [ -e "$fixed/$p.hash" ] \
+       && [ "$(cat "$OLYMPUS_WORK/nightly/snapshot/$p" 2> /dev/null)" != "$(OLYMPUS_HASHES=$candidate hash_of "$p")" ]; then
     note="fixed by Copilot, on its olympus branch"
+  fi
+  if [ -e "$OLYMPUS_WORK/nightly/snapshot/$p" ]; then
+    note="${note:+$note; }its snapshot of its generated code updated"
   fi
   if [ -n "$note" ] && pr_project "$p"; then
     note="$note, in a pull request"

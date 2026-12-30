@@ -266,7 +266,11 @@ demand: `gh workflow run Nightly`) it:
 5. **Pushes**, still in the same job, as soon as the project builds, and
    whether or not the others do: it moves the project's `olympus` branch to
    what was built (the rebased branch, with its repair if it needed one; the
-   branch is created only when there is something on it). For pal,
+   branch is created only when there is something on it). Kuiper keeps the
+   CUDA that it extracts in its `dist/`: before the push, that is updated
+   from what the build extracted, in a commit on top (minimal, and like the
+   bump, replaced each night; see
+   [`scripts/nightly/snapshot.sh`](scripts/nightly/snapshot.sh)). For pal,
    pal-csharp, kuiper and hacl-pulse it opens (or updates) the pull request from it,
    and puts it on the merge queue if every commit in it is minimal and
    Copilot did not have to resolve rebase conflicts. Nothing reaches a

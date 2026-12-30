@@ -6,7 +6,8 @@
 # repair that built is left in $OLYMPUS_WORK/nightly/fixed/<target>.hash, for
 # the targets that depend on it and for the Publish job. Once the target
 # builds, what was built is pushed to its repository (its `olympus` branch,
-# or a pull request), whether or not the other targets build.
+# or a pull request), whether or not the other targets build, with the
+# snapshot of its generated code updated if it keeps one (snapshot.sh).
 name: Nightly target
 
 on:
@@ -179,7 +180,17 @@ jobs:
           retention-days: 14
           if-no-files-found: warn
 
-      # It builds. A push that fails does not fail the job, so that the
+      # It builds. A project that keeps a snapshot of its generated code
+      # in its tree (kuiper's dist/) gets it updated from what was just
+      # built, in a commit on top (see snapshot.sh). This runs the project's
+      # own script, so it comes before the push tokens are made. If it
+      # fails, what was built is pushed without it.
+      - name: Update ${{ inputs.target }}'s snapshot of its generated code
+        if: inputs.project && (steps.build.outputs.result == 'ok' || steps.verify.outcome == 'success')
+        continue-on-error: true
+        run: scripts/nightly/snapshot.sh "$T"
+
+      # A push that fails does not fail the job, so that the
       # targets that depend on this one are still built: the Publish job
       # finds out (from $OLYMPUS_WORK/nightly/pushed), and records nothing.
       # The push tokens are made (they last an hour) and given to this step

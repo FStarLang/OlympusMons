@@ -280,11 +280,44 @@ Olympus-Change: minimal
 EOF
 }
 
+# The subject of the commits that snapshot_commit makes. Rebasing drops
+# them too: each nightly makes its own, from what it generated.
+SNAPSHOT_SUBJECT='Update the snapshot of the generated code'
+
+# In the tree $2 of project $1 (at a commit, not a branch), which has just
+# built, update the snapshot of its generated code that the project keeps
+# in its tree, if it keeps one: kuiper's dist/, the CUDA that it extracts,
+# which its own scripts/update-dist.sh updates from the build's obj/ (as
+# `make dist` does, without extracting again). Commit it, if it changes.
+# Needs olympus_env.
+snapshot_commit () {
+  local p=$1 dir=$2 paths date
+  case "$p" in
+    kuiper)
+      paths=(dist)
+      (cd "$dir" && ./scripts/update-dist.sh) || return 1 ;;
+    *) return 0 ;;
+  esac
+  git -C "$dir" add -A -- "${paths[@]}"
+  git -C "$dir" diff --cached --quiet && return 0
+  date=$(git -C "$dir" log -1 --format=%cI HEAD)
+  GIT_AUTHOR_DATE=$date GIT_COMMITTER_DATE=$date \
+    git -C "$dir" "${NIGHTLY_GIT_ID[@]}" commit -q -F - <<EOF
+$SNAPSHOT_SUBJECT
+
+${paths[*]}, from what OlympusMons generated when it built the parent of
+this commit with F* $(fstar_nightly).
+
+Olympus-Change: minimal
+EOF
+}
+
 # Rebase HEAD of the tree $1 onto $2, linearly, leaving out the commits of
-# bump_commit. Stops at the first conflict, as `git rebase` does.
+# bump_commit and snapshot_commit. Stops at the first conflict, as `git
+# rebase` does.
 olympus_rebase () {
   local dir=$1 onto=$2
-  GIT_SEQUENCE_EDITOR="sed -i -E '/^pick [0-9a-f]+ ${BUMP_SUBJECT//\*/\\*} /s/^pick/drop/'" \
+  GIT_SEQUENCE_EDITOR="sed -i -E -e '/^pick [0-9a-f]+ ${BUMP_SUBJECT//\*/\\*} /s/^pick/drop/' -e '/^pick [0-9a-f]+ $SNAPSHOT_SUBJECT\$/s/^pick/drop/'" \
     git -C "$dir" "${NIGHTLY_GIT_ID[@]}" rebase -i "$onto"
 }
 
