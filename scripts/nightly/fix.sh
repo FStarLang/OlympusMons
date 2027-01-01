@@ -329,8 +329,12 @@ git_id=()
   GIT_COMMITTER_NAME="$NIGHTLY_GIT_NAME"
   GIT_COMMITTER_EMAIL="$NIGHTLY_GIT_EMAIL"
   GIT_EDITOR=true)
+# When it ends its turn to wait for its background agents or shells, -p
+# waits for them only COPILOT_TASK_WAIT_TIMEOUT_SECONDS (default 600s), and
+# then exits with status 1; only $limit should stop it.
 ( cd "$src" && timeout -k 60s "$limit" env \
     COPILOT_GITHUB_TOKEN="$copilot_token" "${git_id[@]}" \
+    COPILOT_TASK_WAIT_TIMEOUT_SECONDS="$limit" \
     GH_CONFIG_DIR="$(mktemp -d)" GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1 \
     copilot -p "$(cat "$logs/$p.prompt.md")" \
       --autopilot --yolo --no-ask-user --no-color \
